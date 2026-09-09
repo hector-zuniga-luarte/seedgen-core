@@ -1,11 +1,13 @@
 from functools import wraps
 import json
+from fastapi import Request
 
+
+from seedgen_core.endpoint.context import execution_context
 from seedgen_core.endpoint.context.execution_context import ExecutionContext
-from seedgen_core.endpoint.context.abstract.shared_context import SharedContext
 from seedgen_core.endpoint.context.built_in.request_context import RequestContext
 from seedgen_core.endpoint.context.built_in.technical_context import TechnicalContext
-from seedgen_core.endpoint.context.abstract.endpoint_context import EndpointContext
+from seedgen_core.endpoint.context.loaded.endpoint_context import EndpointContext
 
 # TODO:
 # Incorporar cuando definamos definitivamente cómo se obtiene la sesión
@@ -47,9 +49,16 @@ class SeedGenEndpointExecutionManager:
     async def execute(
         self,
         func,
+        request=None,
         *args,
         **kwargs,
     ):
+
+        if not isinstance(request, Request):
+            raise ValueError(
+                "seedgen_endpoint_execution_manager: request must be a fastapi.Request provided as a keyword argument."
+            )
+
         # ---------------------------------------------------------
         # Contexto del endpoint
         # ---------------------------------------------------------
@@ -67,11 +76,10 @@ class SeedGenEndpointExecutionManager:
         # En un endpoint público no existirá este argumento,
         # por lo tanto el contexto será None.
         #
-        endpoint_context: EndpointContext = kwargs.get(
-            "endpoint_context",
-            None,
-        )
+        endpoint_context = kwargs.get("endpoint_context")
 
+        if endpoint_context is None:
+            endpoint_context = EndpointContext()
         # ---------------------------------------------------------
         # Request
         # ---------------------------------------------------------
@@ -83,9 +91,7 @@ class SeedGenEndpointExecutionManager:
         # Por ahora RequestContext.snapshot() sigue siendo nuestra
         # pieza conocida para construir la fotografía del request.
         #
-        request = kwargs.get("request", None)
-
-        request_context = RequestContext.snapshot(request)
+        request_context = await RequestContext.snapshot(request)
 
         # ---------------------------------------------------------
         # Technical Context - inicio
@@ -107,7 +113,7 @@ class SeedGenEndpointExecutionManager:
         # Technical Context - inicio
         # ---------------------------------------------------------
         #
-        # Inicializamos la información técnica de la ejecución.
+        # Inicializamos la información técnica de la ejecución. Principalmente iniciar el timer.
         #
         technical_context.init()
 
@@ -117,7 +123,6 @@ class SeedGenEndpointExecutionManager:
 
         execution_context = ExecutionContext(
             endpoint_context=endpoint_context,
-            # shared_context=shared_context,
             request_context=request_context,
             technical_context=technical_context,
         )
@@ -129,6 +134,7 @@ class SeedGenEndpointExecutionManager:
             # -----------------------------------------------------
 
             result = await func(
+                request=request,
                 *args,
                 **kwargs,
             )

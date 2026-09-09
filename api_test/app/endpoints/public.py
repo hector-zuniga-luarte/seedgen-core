@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 import asyncio
 
 from seedgen_core.execution.seedgen_endpoint_execution_manager import seedgen
@@ -8,8 +8,8 @@ router = APIRouter()
 
 @router.get("/public")
 @seedgen()
-async def public():
+async def public(request: Request):
 
-    await asyncio.sleep(2)
+    await asyncio.sleep(1.5)
 
     return {"message": "Hola desde seedgen api public"}

@@ -20,7 +20,6 @@ class SeedGenTokenFactory:
 
         payload = {
             "endpoint_context": param.endpoint_context.to_dict(),
-            "shared_context": param.shared_context.to_dict(),
             "iat": now,
             "exp": expires_at,
             "jti": str(uuid.uuid4()),

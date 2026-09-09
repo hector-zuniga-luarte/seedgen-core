@@ -1,8 +1,8 @@
+import asyncio
 from datetime import timedelta
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
-from seedgen_core.endpoint.context.abstract.endpoint_context import EndpointContext
-from seedgen_core.endpoint.context.abstract.shared_context import SharedContext
+from seedgen_core.endpoint.context.loaded.endpoint_context import EndpointContext
 from seedgen_core.endpoint.token.seedgen_token_dependency import get_endpoint_context
 from seedgen_core.endpoint.token.seedgen_token_factory import (
     SeedGenTokenFactory,
@@ -22,13 +22,18 @@ endpoint_context = EndpointContext(
         "system": "seedgen api",
         "environment": "desarrollo",
     },
+    shared={
+        "unidades_organizacionales": [
+            1,
+            2,
+            3,
+        ]
+    },
 )
 
-shared_context = SharedContext(data={})
 
 param = SeedGenTokenParam(
     endpoint_context=endpoint_context,
-    shared_context=shared_context,
     expires_in=timedelta(seconds=20_000),
 )
 
@@ -43,8 +48,9 @@ print("====================================")
 @router.get("/authenticated")
 @seedgen()
 async def authenticated(
+    request: Request,
     endpoint_context: EndpointContext = Depends(get_endpoint_context),
 ):
-    print(">>> endpoint")
+    await asyncio.sleep(1.5)
 
     return endpoint_context.to_dict()

@@ -7,7 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 
 from seedgen_core.configuration.settings_loader import settings
-from seedgen_core.endpoint.context.abstract.endpoint_context import EndpointContext
+from seedgen_core.endpoint.context.loaded.endpoint_context import EndpointContext
 
 bearer_scheme = HTTPBearer(auto_error=False)
 

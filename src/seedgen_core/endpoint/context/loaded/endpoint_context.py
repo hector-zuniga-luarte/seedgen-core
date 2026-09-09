@@ -6,12 +6,14 @@ from seedgen_core.foundation.data.seedgen_data import SeedGenData
 
 @dataclass
 class EndpointContext(SeedGenData):
-    identity: dict[str, Any] = field(default_factory=dict)
-    client: dict[str, Any] = field(default_factory=dict)
+    identity: dict[str, Any] | None = None
+    client: dict[str, Any] | None = None
+    shared: dict[str, Any] | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "EndpointContext":
         return cls(
-            identity=data.get("identity", {}),
-            client=data.get("client", {}),
+            identity=data.get("identity"),
+            client=data.get("client"),
+            shared=data.get("shared"),
         )

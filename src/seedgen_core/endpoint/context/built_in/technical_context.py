@@ -59,6 +59,7 @@ class TechnicalContext(SeedGenData):
         )
 
     def snapshot(self, request) -> None:
+
         elapsed = self._stopwatch.elapsed()
 
         self.elapsed_time = ElapsedTime(
@@ -66,12 +67,17 @@ class TechnicalContext(SeedGenData):
             unit="ms",
         )
 
+        client_ip = None
+
+        if request.client is not None:
+            client_ip = request.client.host
+
         self.http = Http(
-            client_ip="127.0.0.1",
-            forwarded_for=None,
-            host="localhost:8001",
-            scheme="http",
-            http_version="1.1",
-            user_agent="Mozilla/5.0",
-            referer="http://localhost:8001/docs",
+            client_ip=client_ip,
+            forwarded_for=request.headers.get("x-forwarded-for"),
+            host=request.headers.get("host"),
+            scheme=request.url.scheme,
+            http_version=request.scope.get("http_version"),
+            user_agent=request.headers.get("user-agent"),
+            referer=request.headers.get("referer"),
         )
