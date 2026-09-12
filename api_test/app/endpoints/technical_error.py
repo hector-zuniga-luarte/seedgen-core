@@ -1,0 +1,14 @@
+from fastapi import APIRouter, Request
+
+from seedgen_core.execution.seedgen_endpoint_execution_manager import seedgen
+
+router = APIRouter()
+
+
+@router.get("/technical-error")
+@seedgen()
+async def technical_error(request: Request):
+
+    result = 10 / 0
+
+    return result

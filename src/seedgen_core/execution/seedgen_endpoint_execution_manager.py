@@ -1,13 +1,18 @@
 from functools import wraps
 import json
-from fastapi import Request
+from pathlib import Path
 
+from fastapi import Request
 
 from seedgen_core.endpoint.context import execution_context
 from seedgen_core.endpoint.context.execution_context import ExecutionContext
 from seedgen_core.endpoint.context.built_in.request_context import RequestContext
 from seedgen_core.endpoint.context.built_in.technical_context import TechnicalContext
 from seedgen_core.endpoint.context.loaded.endpoint_context import EndpointContext
+from seedgen_core.endpoint.errors.raise_technical_seedgen_error import (
+    raise_technical_seedgen_error,
+)
+from seedgen_core.endpoint.errors.seedgen_error import SeedGenError
 
 # TODO:
 # Incorporar cuando definamos definitivamente cómo se obtiene la sesión
@@ -45,6 +50,9 @@ class SeedGenEndpointExecutionManager:
         respuesta
         errores
     """
+
+    def __init__(self, application_root: Path = Path("app")):
+        self.application_root = application_root
 
     async def execute(
         self,
@@ -141,6 +149,10 @@ class SeedGenEndpointExecutionManager:
 
             return result
 
+        except SeedGenError:
+
+            raise
+
         except Exception as exc:
 
             # -----------------------------------------------------
@@ -150,8 +162,10 @@ class SeedGenEndpointExecutionManager:
             # TODO:
             # Convertir la excepción a SeedGenError.
             #
-            raise
-
+            raise_technical_seedgen_error(
+                exc,
+                application_root=self.application_root,
+            )
         finally:
 
             # ---------------------------------------------------------
@@ -172,6 +186,7 @@ class SeedGenEndpointExecutionManager:
             # TODO:
             # Registrar la ejecución completa.
             #
+
             # -----------------------------------------------------
             # Visualización de la ejecución completa para fines de depuración.
             # -----------------------------------------------------

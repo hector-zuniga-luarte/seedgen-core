@@ -9,8 +9,7 @@ class ErrorDebugInformation(SeedGenData):
 
     debug_message: str | None = None
     debug_detail: Any | None = None
-    origin: str | None = None
     file: str | None = None
     line: int | None = None
     full_file_path: str | None = None
-    execution_stack: list[Any] | None = None
+    exception_stack: list[Any] | None = None
