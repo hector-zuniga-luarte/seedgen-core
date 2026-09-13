@@ -58,7 +58,7 @@ print("====================================")
 
 
 @router.post("/authenticated/{id_recurso}")
-@seedgen()
+@seedgen(debug=True)
 async def authenticated(
     id_recurso: int,
     data: AuthenticatedRequest,
@@ -68,6 +68,8 @@ async def authenticated(
     ),
 ):
     await sleep(1.5)
+
+    # raise ValueError("This is a test error to demonstrate the SeedGen error handler.")
 
     return {
         "id_recurso": id_recurso,

@@ -1,10 +1,10 @@
-from functools import wraps
 import json
+import uuid
+from functools import wraps
 from pathlib import Path
 
 from fastapi import Request
 
-from seedgen_core.endpoint.context import execution_context
 from seedgen_core.endpoint.context.execution_context import ExecutionContext
 from seedgen_core.endpoint.context.built_in.request_context import RequestContext
 from seedgen_core.endpoint.context.built_in.technical_context import TechnicalContext
@@ -13,42 +13,24 @@ from seedgen_core.endpoint.errors.raise_technical_seedgen_error import (
     raise_technical_seedgen_error,
 )
 from seedgen_core.endpoint.errors.seedgen_error import SeedGenError
-
-# TODO:
-# Incorporar cuando definamos definitivamente cómo se obtiene la sesión
-# desde los argumentos resueltos por FastAPI.
-#
-# from sqlalchemy.ext.asyncio import AsyncSession
-
-# TODO:
-# Incorporar cuando terminemos de definir la participación de SeedGenAction
-# en cada etapa de la ejecución.
-#
-# from seedgen_core.endpoint.action.seedgen_action import SeedGenAction
-
-# TODO:
-# Incorporar cuando el manejo centralizado de errores del manager
-# esté conectado con SeedGenError.
-#
-# from seedgen_core.endpoint.errors.seedgen_error import SeedGenError
+from seedgen_core.endpoint.actions.seedgen_action import SeedGenAction
 
 
 class SeedGenEndpointExecutionManager:
     """
-    Administra la ejecución de un endpoint integrado con seedGen.
+    Manages the execution of a seedGen-enabled endpoint.
 
-    El manager no conoce la lógica de negocio del endpoint.
+    The manager does not know or execute business logic.
+    Its responsibility is to manage the execution lifecycle and
+    provide the runtime information required by seedGen.
 
-    Su responsabilidad es administrar la ejecución:
+    The manager is responsible for:
 
-        contexto
-        request
-        aspectos técnicos
-        ejecución
-        persistencia
-        observabilidad
-        respuesta
-        errores
+        - execution context
+        - HTTP request context
+        - technical execution data
+        - exception conversion
+        - execution finalization
     """
 
     def __init__(self, application_root: Path = Path("app")):
@@ -58,155 +40,150 @@ class SeedGenEndpointExecutionManager:
         self,
         func,
         request=None,
+        debug: bool = False,
         *args,
         **kwargs,
     ):
+        """
+        Executes a seedGen-enabled endpoint.
+
+        `debug` is an execution-level option provided by the
+        client application. It controls how much error information
+        may later be exposed by the HTTP error handler.
+
+        The manager does not decide what debug means for the
+        client application; it only carries the value through
+        the HTTP execution.
+        """
 
         if not isinstance(request, Request):
             raise ValueError(
-                "seedgen_endpoint_execution_manager: request must be a fastapi.Request provided as a keyword argument."
+                "seedgen_endpoint_execution_manager: "
+                "request must be a fastapi.Request "
+                "provided as a keyword argument."
             )
 
-        # ---------------------------------------------------------
-        # Contexto del endpoint
-        # ---------------------------------------------------------
-        #
-        # Si el endpoint utiliza:
-        #
-        #     endpoint_context: EndpointContext = Depends(...)
-        #
-        # FastAPI ya resolvió la dependencia antes de llegar aquí.
-        #
-        # El manager NO decodifica JWT.
-        # El manager NO autentica.
-        # El manager simplemente recibe el contexto ya construido.
-        #
-        # En un endpoint público no existirá este argumento,
-        # por lo tanto el contexto será None.
-        #
+        # FastAPI has already resolved endpoint dependencies before
+        # execution reaches the manager. The manager receives the
+        # resulting EndpointContext; it does not authenticate the
+        # user or decode the JWT.
         endpoint_context = kwargs.get("endpoint_context")
 
         if endpoint_context is None:
             endpoint_context = EndpointContext()
-        # ---------------------------------------------------------
-        # Request
-        # ---------------------------------------------------------
-        #
-        # TODO:
-        # Obtener el Request real desde los argumentos resueltos
-        # por FastAPI.
-        #
-        # Por ahora RequestContext.snapshot() sigue siendo nuestra
-        # pieza conocida para construir la fotografía del request.
-        #
+
+        # The request is the authoritative source for information
+        # about the HTTP operation being executed.
         request_context = await RequestContext.snapshot(request)
 
-        # ---------------------------------------------------------
-        # Technical Context - inicio
-        # ---------------------------------------------------------
-        #
-        # TechnicalContext administra la información técnica de
-        # esta ejecución.
-        #
-        # Entre otras cosas:
-        #
-        # - inicio
-        # - término
-        # - duración
-        # - información técnica de ejecución
-        #
+        # Store the client's debug decision in the HTTP request.
+        # This allows the centralized exception handler to access
+        # the value without coupling it to SeedGenError or
+        # ExecutionContext.
+        request.state.seedgen_debug = debug
+
+        # TechnicalContext owns technical information generated
+        # during this execution, including the execution timer.
         technical_context = TechnicalContext()
 
-        # ---------------------------------------------------------
-        # Technical Context - inicio
-        # ---------------------------------------------------------
-        #
-        # Inicializamos la información técnica de la ejecución. Principalmente iniciar el timer.
-        #
+        # Initialize the technical context before endpoint execution.
+        # For now, this primarily starts the execution stopwatch so
+        # elapsed time can be measured when the execution is finalized.
         technical_context.init()
 
-        # ---------------------------------------------------------
-        # Execution Context - contexto inicial
-        # ---------------------------------------------------------
-
+        # ExecutionContext groups the runtime information associated
+        # with this endpoint execution. Debug is intentionally not
+        # part of this context because it controls error exposure,
+        # not execution itself.
         execution_context = ExecutionContext(
             endpoint_context=endpoint_context,
             request_context=request_context,
             technical_context=technical_context,
         )
 
+        result = None
+        error = None
+
         try:
-
-            # -----------------------------------------------------
-            # Endpoint
-            # -----------------------------------------------------
-
+            # The manager executes the endpoint but does not know
+            # anything about its business logic or return value.
             result = await func(
                 request=request,
                 *args,
                 **kwargs,
             )
 
-            return result
-
-        except SeedGenError:
-
-            raise
+        except SeedGenError as exc:
+            # SeedGen errors are already structured. Retain the error
+            # until the technical context has been finalized so the
+            # complete execution can be logged.
+            error = exc
+            error.execution_context = execution_context
 
         except Exception as exc:
+            # Unexpected exceptions must first be converted into the
+            # standardized SeedGen technical error.
+            #
+            # The converted error is retained for the same reason as
+            # logical errors: logging must occur only after the
+            # technical context has captured the final elapsed time.
+            try:
+                raise_technical_seedgen_error(
+                    exc,
+                    application_root=self.application_root,
+                )
 
-            # -----------------------------------------------------
-            # Error
-            # -----------------------------------------------------
-            #
-            # TODO:
-            # Convertir la excepción a SeedGenError.
-            #
-            raise_technical_seedgen_error(
-                exc,
-                application_root=self.application_root,
-            )
+            except SeedGenError as converted_error:
+                error = converted_error
+                error.execution_context = execution_context
+
         finally:
-
-            # ---------------------------------------------------------
-            # Technical Context - final
-            # ---------------------------------------------------------
+            # Finalize technical execution data regardless of whether
+            # the endpoint completed successfully or raised an error.
             #
-            # Cerramos la medición técnica de la ejecución.
-            #
-            # Esto debe ocurrir siempre, tanto si el endpoint termina
-            # correctamente como si termina con una excepción.
-            #
+            # This must happen before logging so both successful
+            # actions and errors contain the final elapsed time.
             technical_context.snapshot(request)
 
-            # ---------------------------------------------------------
-            # Observabilidad final
-            # ---------------------------------------------------------
+        if error is not None:
+            # The error is logged after technical finalization so its
+            # execution context contains the complete execution data.
             #
-            # TODO:
-            # Registrar la ejecución completa.
-            #
+            # Logger integration will be added here.
+            raise error
 
-            # -----------------------------------------------------
-            # Visualización de la ejecución completa para fines de depuración.
-            # -----------------------------------------------------
-            print(
-                json.dumps(
-                    execution_context.to_dict(),
-                    indent=4,
-                    ensure_ascii=False,
-                )
+        # A successful endpoint execution becomes a SeedGenAction
+        # for logging purposes. The action is an internal seedGen
+        # record and is never part of the endpoint response contract.
+
+        action = SeedGenAction(
+            action_id=str(uuid.uuid4()),
+            execution_context=execution_context,
+        )
+
+        # Logger integration will be added here.
+        print(
+            json.dumps(
+                action.to_dict(),
+                indent=4,
+                ensure_ascii=False,
             )
+        )
+
+        return result
 
 
-def seedgen():
+def seedgen(debug: bool = False):
     """
-    Integra un endpoint al mecanismo de ejecución de seedGen.
+    Integrates an endpoint into the seedGen execution mechanism.
 
-    El decorador es la interfaz semántica pública.
+    The decorator is the public semantic interface.
+    The execution manager contains the implementation details.
 
-    La complejidad queda encapsulada en
-    SeedGenEndpointExecutionManager.
+    `debug` is intentionally defined by the client application.
+    SeedGen only carries the value to the centralized HTTP
+    exception handler, which decides how much error information
+    to expose.
     """
 
     def decorator(func):
@@ -218,6 +195,7 @@ def seedgen():
 
             return await manager.execute(
                 func,
+                debug=debug,
                 *args,
                 **kwargs,
             )

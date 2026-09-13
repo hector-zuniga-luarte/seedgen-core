@@ -1,15 +1,8 @@
 import json
-import uuid
 
 from fastapi import status
 from seedgen_core.endpoint.errors.raise_seedgen_error import raise_seedgen_error
 from seedgen_core.endpoint.errors.seedgen_error import SeedGenError
-from seedgen_core.endpoint.errors.error_public_information import (
-    ErrorPublicInformation,
-)
-from seedgen_core.endpoint.errors.error_debug_information import (
-    ErrorDebugInformation,
-)
 
 
 def seedgen_logical_error():

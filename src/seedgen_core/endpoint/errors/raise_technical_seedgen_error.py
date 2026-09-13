@@ -31,7 +31,7 @@ def raise_technical_seedgen_error(
         message=(
             "Internal server error. "
             "Please contact an administrator and provide the error ID (error_id) "
-            "shown in this response so the error can be identified."
+            "for identification."
         ),
         debug_message=str(ex),
         error_type=ErrorType.TECHNICAL,

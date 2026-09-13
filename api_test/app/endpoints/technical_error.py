@@ -6,7 +6,7 @@ router = APIRouter()
 
 
 @router.get("/technical-error")
-@seedgen()
+@seedgen(debug=True)
 async def technical_error(request: Request):
 
     result = 10 / 0

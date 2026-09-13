@@ -46,11 +46,13 @@ print("====================================")
 
 
 @router.get("/authenticated")
-@seedgen()
+@seedgen(debug=True)
 async def authenticated(
     request: Request,
     endpoint_context: EndpointContext = Depends(get_endpoint_context),
 ):
     await asyncio.sleep(1.5)
+
+    raise ValueError("This is a test error to demonstrate the SeedGen error handler.")
 
     return endpoint_context.to_dict()

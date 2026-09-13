@@ -1,4 +1,3 @@
-import inspect
 import uuid
 from pathlib import Path
 from types import FrameType
