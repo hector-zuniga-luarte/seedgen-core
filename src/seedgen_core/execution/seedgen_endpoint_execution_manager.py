@@ -1,4 +1,3 @@
-import json
 import uuid
 from functools import wraps
 from pathlib import Path
@@ -14,6 +13,7 @@ from seedgen_core.endpoint.errors.raise_technical_seedgen_error import (
 )
 from seedgen_core.endpoint.errors.seedgen_error import SeedGenError
 from seedgen_core.endpoint.actions.seedgen_action import SeedGenAction
+from seedgen_core.endpoint.logging.seedgen_logger import SeedGenLogger
 
 
 class SeedGenEndpointExecutionManager:
@@ -33,7 +33,12 @@ class SeedGenEndpointExecutionManager:
         - execution finalization
     """
 
-    def __init__(self, application_root: Path = Path("app")):
+    def __init__(
+        self,
+        logger: SeedGenLogger,
+        application_root: Path = Path("app"),
+    ):
+        self.logger = logger
         self.application_root = application_root
 
     async def execute(
@@ -41,6 +46,7 @@ class SeedGenEndpointExecutionManager:
         func,
         request=None,
         debug: bool = False,
+        #        log: bool = True,
         *args,
         **kwargs,
     ):
@@ -148,27 +154,18 @@ class SeedGenEndpointExecutionManager:
         if error is not None:
             # The error is logged after technical finalization so its
             # execution context contains the complete execution data.
-            #
-            # Logger integration will be added here.
+            self.logger.log_error(error)
             raise error
 
         # A successful endpoint execution becomes a SeedGenAction
         # for logging purposes. The action is an internal seedGen
         # record and is never part of the endpoint response contract.
-
         action = SeedGenAction(
             action_id=str(uuid.uuid4()),
             execution_context=execution_context,
         )
 
-        # Logger integration will be added here.
-        print(
-            json.dumps(
-                action.to_dict(),
-                indent=4,
-                ensure_ascii=False,
-            )
-        )
+        self.logger.log_action(action)
 
         return result
 
@@ -191,7 +188,13 @@ def seedgen(debug: bool = False):
         @wraps(func)
         async def wrapper(*args, **kwargs):
 
-            manager = SeedGenEndpointExecutionManager()
+            request = kwargs.get("request")
+
+            logger = request.app.state.seedgen_logger
+
+            manager = SeedGenEndpointExecutionManager(
+                logger=logger,
+            )
 
             return await manager.execute(
                 func,

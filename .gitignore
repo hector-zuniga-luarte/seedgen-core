@@ -22,3 +22,6 @@ Thumbs.db
 
 # Python package metadata
 *.egg-info/
+
+# Log files
+api_test/logs

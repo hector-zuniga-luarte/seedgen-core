@@ -69,7 +69,7 @@ async def authenticated(
 ):
     await sleep(1.5)
 
-    # raise ValueError("This is a test error to demonstrate the SeedGen error handler.")
+    raise ValueError("This is a test error to demonstrate the SeedGen error handler.")
 
     return {
         "id_recurso": id_recurso,
