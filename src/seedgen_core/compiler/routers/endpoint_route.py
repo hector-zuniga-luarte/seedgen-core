@@ -1,6 +1,10 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from seedgen_core.compiler.context.seedgen_compilation_context import (
+    SeedGenCompilationContext,
+)
+
 
 @dataclass(slots=True)
 class RouteInfo:
@@ -33,30 +37,27 @@ class EndpointRoute:
     @staticmethod
     def route(
         file: str,
-        application_root: Path,
     ) -> str:
 
         return EndpointRoute.from_file(
             Path(file),
-            application_root,
         ).route
 
     @staticmethod
     def prefix_route(
         file: str,
-        application_root: Path,
     ) -> str:
 
         return EndpointRoute.from_file(
             Path(file),
-            application_root,
         ).prefix_route
 
     @staticmethod
     def from_file(
         endpoint_file: Path,
-        application_root: Path,
     ) -> RouteInfo:
+
+        application_root = SeedGenCompilationContext.application_root()
 
         relative = endpoint_file.relative_to(
             application_root,
@@ -81,14 +82,10 @@ class EndpointRoute:
             if route_part.startswith("{"):
                 path_parameters.append(part[1:-1])
 
-        # Determinamos si es una ruta raíz para evitar /endpoint/
-        # y el redirect 307 de FastAPI.
-        is_root = len(resource_parts) == 1
+        prefix_route = "/" + route_parts[0]
 
-        prefix_route = "/" + "/".join(route_parts)
-
-        if is_root:
-            route = ""
+        if len(route_parts) == 1:
+            route = "/"
         else:
             route = "/" + "/".join(route_parts[1:])
 

@@ -1,10 +1,12 @@
 import importlib.util
 
-from fastapi import APIRouter
-
 from seedgen_core.compiler.catalog.api_catalog import ApiCatalog
 from seedgen_core.compiler.catalog.api_catalog import GrammarDiagnostic
 from seedgen_core.compiler.routers.endpoint_route import EndpointRoute
+from seedgen_core.compiler.routers.seedgen_compiled_router import (
+    SeedGenCompiledRouter,
+)
+from seedgen_core.compiler.routers.seedgen_load_error import SeedGenLoadError
 
 
 class SeedGenRouterLoader:
@@ -13,101 +15,93 @@ class SeedGenRouterLoader:
     def load(
         catalog: ApiCatalog,
         diagnostics: list[GrammarDiagnostic],
-    ) -> list[APIRouter]:
+    ) -> tuple[
+        list[SeedGenCompiledRouter],
+        list[SeedGenLoadError],
+    ]:
 
         routers = []
+        load_errors = []
 
+        # Module metadata is indexed by module name so that endpoint
+        # routers can inherit their catalog-defined metadata when loaded.
         module_metadata = {module.name: module for module in catalog.modules}
 
-        print()
-        print("=" * 60)
-        print(" seedGen Router Loader")
-        print("=" * 60)
-        print()
-
-        print("[INFO] Analizando routers registrados...")
-        print(f"[INFO] routers encontrados: {len(catalog.endpoints)}")
-        print()
-
+        # An endpoint with one or more grammar diagnostics must not be
+        # loaded. Keep this decision here so the loader only processes
+        # endpoints that have already passed structural validation.
         invalid_files = {diagnostic.endpoint_file for diagnostic in diagnostics}
 
-        for index, endpoint in enumerate(
-            catalog.endpoints,
-            start=1,
-        ):
-
-            endpoint_diagnostics = [
-                diagnostic
-                for diagnostic in diagnostics
-                if diagnostic.endpoint_file == endpoint.filesystem_path
-            ]
+        for endpoint in catalog.endpoints:
 
             if endpoint.filesystem_path in invalid_files:
-
-                print(
-                    f"[REJECT] endpoint {index}: " f"{endpoint.method} {endpoint.route}"
-                )
-
-                for diagnostic in endpoint_diagnostics:
-                    print(f"         └─ Error: {diagnostic.message}")
-
-                print()
-
                 continue
 
             try:
-
+                # Load the endpoint module from the filesystem path discovered
+                # by the catalog. The compilation context provides the
+                # application root required while the endpoint is imported.
                 spec = importlib.util.spec_from_file_location(
                     endpoint.python_module,
                     endpoint.filesystem_path,
                 )
 
-                endpoint_module = importlib.util.module_from_spec(spec)
+                endpoint_module = importlib.util.module_from_spec(
+                    spec,
+                )
 
+                # The module prefix is derived from the seedGen filesystem
+                # structure, independently from the endpoint route itself.
                 module_route = EndpointRoute.module_route(
                     endpoint.module,
                 )
 
-                spec.loader.exec_module(endpoint_module)
+                spec.loader.exec_module(
+                    endpoint_module,
+                )
 
+                # Apply catalog metadata to routes that do not define their
+                # own tags. Endpoint-specific metadata always takes precedence.
                 metadata = module_metadata.get(
                     endpoint.module,
                 )
 
                 if metadata:
+
                     for route in endpoint_module.router.routes:
+
                         if not route.tags:
                             route.tags = [metadata.title]
 
-                router = APIRouter(
-                    prefix=module_route,
+                # FastAPI normalizes a root route to an empty path when routers
+                # are composed. Preserve that representation because the
+                # compiled router will be mounted using its module prefix.
+                for route in endpoint_module.router.routes:
+
+                    if route.path == "/":
+                        route.path = ""
+
+                # Keep the original FastAPI router together with the prefix
+                # required to mount it. The compiler must not reconstruct or
+                # modify FastAPI route definitions.
+                routers.append(
+                    SeedGenCompiledRouter(
+                        router=endpoint_module.router,
+                        prefix=module_route,
+                    )
                 )
-
-                router.include_router(
-                    endpoint_module.router,
-                )
-
-                routers.append(router)
-
-                print(f"[LOAD] router {index}: " f"{endpoint.method} {endpoint.route}")
 
             except Exception as error:
 
-                print(f"[ERROR] router {index}: " f"{endpoint.method} {endpoint.route}")
+                load_errors.append(
+                    SeedGenLoadError(
+                        endpoint_file=endpoint.filesystem_path,
+                        method=endpoint.method,
+                        route=endpoint.route,
+                        error=error,
+                    )
+                )
 
-                print(f"         └─ " f"{type(error).__name__}: {error}")
+                continue
 
-                print()
-
-        print()
-        print("=" * 60)
-        print(" Router loader summary")
-        print("=" * 60)
-        print()
-        print(f" Routers encontrados  : {len(catalog.endpoints)}")
-        print(f" Routers cargados     : {len(routers)}")
-        print(f" Routers rechazados   : " f"{len(catalog.endpoints) - len(routers)}")
-        print()
-        print("=" * 60)
-
-        return routers
+        return routers, load_errors

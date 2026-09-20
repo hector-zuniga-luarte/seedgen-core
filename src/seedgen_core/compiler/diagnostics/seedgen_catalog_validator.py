@@ -27,21 +27,21 @@ class SeedGenCatalogValidator:
 
         for endpoint in catalog.endpoints:
 
-            # 1. Validación método HTTP
+            # 1. Validate HTTP method
             if endpoint.method not in VALID_HTTP_METHODS:
 
                 diagnostics.append(
                     GrammarDiagnostic(
                         endpoint_file=endpoint.filesystem_path,
                         message=(
-                            f"Método HTTP inválido: {endpoint.method}. "
-                            f"Debe ser uno de los siguientes: "
+                            f"Invalid HTTP method: {endpoint.method}. "
+                            f"Must be one of: "
                             f"{', '.join(sorted(VALID_HTTP_METHODS))}."
                         ),
                     )
                 )
 
-            # 2. Validación expresión parámetros
+            # 2. Validate path parameter syntax
             for part in endpoint.resource_parts:
 
                 if part.startswith("_") != part.endswith("_"):
@@ -50,16 +50,17 @@ class SeedGenCatalogValidator:
                         GrammarDiagnostic(
                             endpoint_file=endpoint.filesystem_path,
                             message=(
-                                f"Parámetro mal formado: '{part}'. "
-                                "Las carpetas que representan path params "
-                                "deben definirse como _param_ ya que "
-                                "representa la cadena {param} en el respectivo path."
+                                f"Invalid path parameter syntax: '{part}'. "
+                                "Path parameters must be defined using "
+                                "the _param_ folder convention, representing "
+                                "the {param} path parameter."
                             ),
                         )
                     )
 
-            # 3. Endpoint duplicado
+            # 3. Validate duplicate endpoints
             key = (
+                endpoint.module,
                 endpoint.method,
                 endpoint.route,
             )
@@ -70,8 +71,8 @@ class SeedGenCatalogValidator:
                     GrammarDiagnostic(
                         endpoint_file=endpoint.filesystem_path,
                         message=(
-                            f"Endpoint duplicado: "
-                            f"{endpoint.method} {endpoint.route}"
+                            f"Duplicate endpoint: "
+                            f"{endpoint.method} {endpoint.route}."
                         ),
                     )
                 )

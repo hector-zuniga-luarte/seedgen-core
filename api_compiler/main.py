@@ -13,13 +13,6 @@ compiled_api = SeedGenAPICompiler.compile(
     application_root=Path("modules"),
 )
 
-print(
-    ApiCatalogJsonRenderer.render(
-        compiled_api,
-    )
-)
-
 api = FastAPI()
 
-for router in compiled_api.routers:
-    api.include_router(router)
+compiled_api.mount(api)
