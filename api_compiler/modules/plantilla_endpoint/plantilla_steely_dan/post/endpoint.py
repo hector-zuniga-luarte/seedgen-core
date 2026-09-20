@@ -9,6 +9,9 @@ from seedgen_core.endpoint.errors.raise_seedgen_error import raise_seedgen_error
 # Decorador que agrega control estándar (logs, validación, manejo de excepciones, etc.)
 from seedgen_core.execution.manager.seedgen_endpoint_execution_manager import seedgen
 
+# Decorador que asegura que el endpoint tarde al menos cierta cantidad de tiempo en responder. Útil para evitar ataques de timing.
+from seedgen_core.execution.endpoint.at_least import at_least
+
 # Factory que orquesta el IVPPR processing model
 from seedgen_core.execution.endpoint.seedgen_endpoint import seedgen_execute
 
@@ -59,6 +62,9 @@ router = APIRouter()
         },
     },
 )
+@at_least(
+    3000
+)  # Decorador opcional que asegura que el endpoint tarde al menos cierta cantidad de tiempo en responder. Útil para evitar ataques de timing.
 @seedgen()  # Decorador obligatorio del ramework seedGen que asegura logs, trazabilidad y formato unificado de respuesta
 async def plantilla_steely_dan(
     entrada: SteelyDanRequest,  # El body del request (validado por Pydantic)
