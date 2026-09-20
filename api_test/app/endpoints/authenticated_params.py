@@ -14,7 +14,7 @@ from seedgen_core.endpoint.token.seedgen_token_factory import (
     SeedGenTokenFactory,
 )
 from seedgen_core.endpoint.token.seedgen_token_param import SeedGenTokenParam
-from seedgen_core.execution.seedgen_endpoint_execution_manager import seedgen
+from seedgen_core.execution.manager.seedgen_endpoint_execution_manager import seedgen
 
 router = APIRouter()
 

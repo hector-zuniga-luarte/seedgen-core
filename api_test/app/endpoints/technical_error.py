@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Request
 
-from seedgen_core.execution.seedgen_endpoint_execution_manager import seedgen
+from seedgen_core.execution.manager.seedgen_endpoint_execution_manager import seedgen
 
 router = APIRouter()
 

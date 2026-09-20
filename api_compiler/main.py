@@ -5,9 +5,7 @@ from fastapi import FastAPI
 from seedgen_core.compiler.seedgen_api_compiler import (
     SeedGenAPICompiler,
 )
-from seedgen_core.compiler.catalog.api_catalog_json_renderer import (
-    ApiCatalogJsonRenderer,
-)
+from seedgen_core.endpoint.logging.seedgen_logger import SeedGenLogger
 
 compiled_api = SeedGenAPICompiler.compile(
     application_root=Path("modules"),
@@ -16,3 +14,9 @@ compiled_api = SeedGenAPICompiler.compile(
 api = FastAPI()
 
 compiled_api.mount(api)
+
+logger = SeedGenLogger(
+    log_path=Path("logs"),
+)
+
+api.state.seedgen_logger = logger

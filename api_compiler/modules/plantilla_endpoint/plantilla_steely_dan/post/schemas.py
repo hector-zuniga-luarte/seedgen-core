@@ -1,7 +1,7 @@
 from typing import Any
 
-from app.core.transport.requests.seedgen_request import SeedGenRequest
-from app.core.transport.responses.seedgen_response import SeedGenResponse
+from seedgen_core.endpoint.request.seedgen_request import SeedGenRequest
+from seedgen_core.endpoint.response.seedgen_response import SeedGenResponse
 
 
 class SteelyDanRequest(SeedGenRequest):
@@ -9,7 +9,7 @@ class SteelyDanRequest(SeedGenRequest):
 
 
 class SteelyDanResponse(SeedGenResponse):
-    usuario: str = None
+    # usuario: str = None
     total_discos_solicitados: int = 0
     discos_solicitados: list[dict[str, Any]] = []
 

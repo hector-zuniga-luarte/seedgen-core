@@ -7,19 +7,25 @@ from seedgen_core.compiler.catalog.catalog_module import CatalogModule
 @dataclass(slots=True)
 class ApiEndpoint:
 
-    # Información física
+    # Physical information
     filesystem_path: Path
     python_module: str
 
-    # Información REST
+    # REST information
     method: str
     route: str
 
-    # Información estructural
+    # Structural information
     module: str
     module_route: str
     resource_parts: list[str]
     path_parameters: list[str]
+
+    @property
+    def public_route(self) -> str:
+        route = self.module_route.rstrip("/") + "/" + self.route.lstrip("/")
+
+        return route.rstrip("/")
 
 
 @dataclass(slots=True)

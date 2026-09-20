@@ -4,26 +4,26 @@ from fastapi import Depends
 from fastapi import Request
 
 # Importa el error base centralizado que normaliza la forma en que se devuelven los errores
-from app.core.errors.error_raise import raise_seedgen_error
+from seedgen_core.endpoint.errors.raise_seedgen_error import raise_seedgen_error
 
 # Decorador que agrega control estándar (logs, validación, manejo de excepciones, etc.)
-from app.core.framework.decorators.endpoint_control import seedgen
+from seedgen_core.execution.manager.seedgen_endpoint_execution_manager import seedgen
 
 # Factory que orquesta el IVPPR processing model
-from app.core.framework.execution.seedgen_endpoint import seedgen_execute
+from seedgen_core.execution.endpoint.seedgen_endpoint import seedgen_execute
 
 # Clase de retorno de process() que es usada por persist() de manera opcional y respond() de manera obligatoria
-from app.core.framework.execution.process_result import ProcessResult
+from seedgen_core.execution.endpoint.process_result import ProcessResult
 
 # Dependencia para validar/inyectar payload de usuario y request
-from app.core.transport.dependencies.payload import dependencia_payload
+# from app.core.transport.dependencies.payload import dependencia_payload
 
 # Diccionarios de status HTTP para documentación en OpenAPI (respuestas posibles).
-from app.core.transport.responses._resources.types import STANDARD_RESPONSES
-from app.core.transport.responses._resources.types import STANDARD_ERROR_RESPONSES
+from seedgen_core.endpoint.response.types import STANDARD_RESPONSES
+from seedgen_core.endpoint.response.types import STANDARD_ERROR_RESPONSES
 
 # Manejo automatizado de la carga de routers y documentación de OpenAPI
-from app.core.framework.routing.endpoint_route import EndpointRoute
+from seedgen_core.compiler.routers.endpoint_route import EndpointRoute
 
 # Nota: Las referencias de module deben ser relativas a esa carpeta
 
@@ -63,9 +63,9 @@ router = APIRouter()
 async def plantilla_steely_dan(
     entrada: SteelyDanRequest,  # El body del request (validado por Pydantic)
     request: Request,  # El request crudo (para logging y trazabilidad)
-    payload: dict = Depends(
-        dependencia_payload(PREFIX_ROUTE)
-    ),  # Dependencia de autenticación. Ejemplo para este caso. Puede haber otras dependencias. Típicamente para accesar la base de datos.
+    #    payload: dict = Depends(
+    #        dependencia_payload(PREFIX_ROUTE)
+    #    ),  # Dependencia de autenticación. Ejemplo para este caso. Puede haber otras dependencias. Típicamente para accesar la base de datos.
 ) -> SteelyDanResponse:  # Se explicita la respuesta de salida.
 
     # I: Init
@@ -80,16 +80,16 @@ async def plantilla_steely_dan(
         count = entrada.cantidad
         if count < 1:
             raise_seedgen_error(
-                cod_http=status.HTTP_400_BAD_REQUEST,  # Obligatorio y por defecto en 400, pero puede ser cualquiera del rango de los 400.
-                mensaje="Debe solicitar al menos un disco.",
-                mensaje_tecnico="El valor 'cantidad' debe ser un número mayor que 0.",
+                http_status_code=status.HTTP_400_BAD_REQUEST,  # Obligatorio y por defecto en 400, pero puede ser cualquiera del rango de los 400.
+                message="Debe solicitar al menos un disco.",
+                debug_message="El valor 'cantidad' debe ser un número mayor que 0.",
             )
 
         if count > len(STEELY_DAN_DISCS):
             raise_seedgen_error(
-                cod_http=status.HTTP_400_BAD_REQUEST,
-                mensaje=f"Debe solicitar a lo más {len(STEELY_DAN_DISCS)} discos.",
-                mensaje_tecnico=f"Valor {count} fuera del rango permitido (Entre 1 y {len(STEELY_DAN_DISCS)}).",
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+                message=f"Debe solicitar a lo más {len(STEELY_DAN_DISCS)} discos.",
+                debug_message=f"Valor {count} fuera del rango permitido (Entre 1 y {len(STEELY_DAN_DISCS)}).",
             )
 
     # --- P: Process ---
@@ -100,7 +100,7 @@ async def plantilla_steely_dan(
         result_persist = {}
 
         result_respond = {
-            "usuario": payload.get("email"),
+            #            "usuario": payload.get("email"),
             "total_discos_solicitados": entrada.cantidad,
             "discos_solicitados": steely_dan_discs[: entrada.cantidad],
         }

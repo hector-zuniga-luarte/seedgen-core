@@ -90,120 +90,95 @@ class SeedGenAPICompiler:
         compiled_api: SeedGenCompiledAPI,
     ) -> None:
 
-        catalog = compiled_api.catalog
-        diagnostics = compiled_api.diagnostics
-        routers = compiled_api.routers
-        load_errors = compiled_api.load_errors
+        load_errors = {error.endpoint_file: error for error in compiled_api.load_errors}
 
-        diagnostics_by_file = {}
+        diagnostics = {
+            diagnostic.endpoint_file: diagnostic
+            for diagnostic in compiled_api.diagnostics
+        }
 
-        for diagnostic in diagnostics:
+        module_endpoints: dict[str, list] = {}
 
-            diagnostics_by_file.setdefault(
-                diagnostic.endpoint_file,
+        for endpoint in compiled_api.catalog.endpoints:
+            module_endpoints.setdefault(
+                endpoint.module,
                 [],
-            ).append(
-                diagnostic,
-            )
-
-        load_errors_by_file = {}
-
-        for load_error in load_errors:
-
-            load_errors_by_file.setdefault(
-                load_error.endpoint_file,
-                [],
-            ).append(
-                load_error,
-            )
-
-        rejected = sum(
-            1
-            for endpoint in catalog.endpoints
-            if endpoint.filesystem_path in diagnostics_by_file
-        )
-
-        errors = sum(
-            1
-            for endpoint in catalog.endpoints
-            if endpoint.filesystem_path in load_errors_by_file
-        )
+            ).append(endpoint)
 
         print()
         print("=" * 60)
         print(" seedGen API Compiler")
         print("=" * 60)
-        print()
 
+        print()
         print(" Application")
         print(f" └─ {compiled_api.application_root}")
-        print()
 
+        print()
         print(" Catalog")
-        print(f" ├─ Endpoints found : " f"{len(catalog.endpoints)}")
-        print(f" └─ Modules found   : " f"{len(catalog.modules)}")
+        print(f" ├─ Endpoints found : " f"{len(compiled_api.catalog.endpoints)}")
+        print(f" └─ Modules found   : " f"{len(compiled_api.catalog.modules)}")
+
         print()
+        print(" Modules")
 
-        print(" Endpoints")
+        for module_index, module in enumerate(compiled_api.catalog.modules):
+            is_last_module = module_index == len(compiled_api.catalog.modules) - 1
 
-        for endpoint in catalog.endpoints:
+            module_branch = "└─" if is_last_module else "├─"
 
-            endpoint_diagnostics = diagnostics_by_file.get(
-                endpoint.filesystem_path,
+            print(f" {module_branch} {module.name}")
+
+            endpoints = module_endpoints.get(
+                module.name,
                 [],
             )
 
-            endpoint_load_errors = load_errors_by_file.get(
-                endpoint.filesystem_path,
-                [],
-            )
+            for endpoint_index, endpoint in enumerate(endpoints):
+                is_last_endpoint = endpoint_index == len(endpoints) - 1
 
-            if endpoint_diagnostics:
+                endpoint_branch = "   └─" if is_last_endpoint else "   ├─"
 
-                print(f" ├─ [REJECT] " f"{endpoint.method} {endpoint.route}")
+                if endpoint.filesystem_path in diagnostics:
+                    status = "[REJECT]"
 
-                for diagnostic in endpoint_diagnostics:
+                elif endpoint.filesystem_path in load_errors:
+                    status = "[ERROR]"
 
-                    print(f" │  └─ " f"{diagnostic.message}")
+                else:
+                    status = "[LOAD]"
 
-            elif endpoint_load_errors:
+                print(
+                    f" {endpoint_branch} "
+                    f"{status} "
+                    f"{endpoint.method} "
+                    f"{endpoint.public_route}"
+                )
 
-                print(f" ├─ [ERROR]  " f"{endpoint.method} {endpoint.route}")
+                error = load_errors.get(
+                    endpoint.filesystem_path,
+                )
 
-                for load_error in endpoint_load_errors:
-
+                if error:
                     print(
-                        f" │  └─ "
-                        f"{type(load_error.error).__name__}: "
-                        f"{load_error.error}"
+                        f"       └─ " f"{type(error.error).__name__}: " f"{error.error}"
                     )
 
-            else:
-
-                print(f" ├─ [LOAD]   " f"{endpoint.method} {endpoint.route}")
-
-        print()
-
-        print("=" * 60)
-
-        if diagnostics or load_errors:
-
-            print(" Compilation completed with errors")
-
-        else:
-
-            print(" Compilation completed successfully")
-
-        print("=" * 60)
-        print()
-
-        print(f" Endpoints   : " f"{len(catalog.endpoints)}")
-        print(f" Loaded      : " f"{len(routers)}")
-        print(f" Rejected    : " f"{rejected}")
-        print(f" Errors      : " f"{errors}")
-        print(f" Routers     : " f"{len(routers)}")
-        print(f" Diagnostics : " f"{len(diagnostics)}")
+            if not is_last_module:
+                print()
 
         print()
         print("=" * 60)
+        print(" Compilation completed")
+        print("=" * 60)
+
         print()
+        print(f" Endpoints   : " f"{len(compiled_api.catalog.endpoints)}")
+        print(f" Loaded      : " f"{len(compiled_api.routers)}")
+        print(f" Rejected    : " f"{len(compiled_api.diagnostics)}")
+        print(f" Errors      : " f"{len(compiled_api.load_errors)}")
+        print(f" Routers     : " f"{len(compiled_api.routers)}")
+        print(f" Diagnostics : " f"{len(compiled_api.diagnostics)}")
+
+        print()
+        print("=" * 60)

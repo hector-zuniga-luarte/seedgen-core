@@ -1,7 +1,11 @@
 import importlib.util
+import sys
 
 from seedgen_core.compiler.catalog.api_catalog import ApiCatalog
 from seedgen_core.compiler.catalog.api_catalog import GrammarDiagnostic
+from seedgen_core.compiler.context.seedgen_compilation_context import (
+    SeedGenCompilationContext,
+)
 from seedgen_core.compiler.routers.endpoint_route import EndpointRoute
 from seedgen_core.compiler.routers.seedgen_compiled_router import (
     SeedGenCompiledRouter,
@@ -38,6 +42,15 @@ class SeedGenRouterLoader:
                 continue
 
             try:
+
+                application_root = SeedGenCompilationContext.application_root()
+
+                if str(application_root) not in sys.path:
+                    sys.path.insert(
+                        0,
+                        str(application_root),
+                    )
+
                 # Load the endpoint module from the filesystem path discovered
                 # by the catalog. The compilation context provides the
                 # application root required while the endpoint is imported.
@@ -55,6 +68,8 @@ class SeedGenRouterLoader:
                 module_route = EndpointRoute.module_route(
                     endpoint.module,
                 )
+
+                sys.modules[endpoint.python_module] = endpoint_module
 
                 spec.loader.exec_module(
                     endpoint_module,

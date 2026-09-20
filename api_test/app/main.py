@@ -6,7 +6,7 @@ from app.endpoints.public import router as public_router
 from app.endpoints.authenticaded import router as authenticaded_router
 from app.endpoints.authenticated_params import router as authenticaded_router_params
 from seedgen_core.endpoint.errors.seedgen_error import SeedGenError
-from seedgen_core.execution.seedgen_error_handler import seedgen_error_handler
+from seedgen_core.execution.manager.seedgen_error_handler import seedgen_error_handler
 from seedgen_core.endpoint.logging.seedgen_logger import SeedGenLogger
 
 api = FastAPI(
