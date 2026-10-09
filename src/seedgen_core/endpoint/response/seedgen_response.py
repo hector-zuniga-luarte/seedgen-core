@@ -6,8 +6,8 @@ from fastapi import status
 
 # Base para todas las respuestas exitosas
 class SeedGenResponse(BaseModel, ABC):
-    cod_http: int = status.HTTP_200_OK
-    descrip_http: str = "HTTP_200_OK"
+    http_status_code: int = status.HTTP_200_OK
+    http_status_description: str = "HTTP_200_OK"
 
     # Cada response debe implementar su ejemplo
     @classmethod

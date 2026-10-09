@@ -45,7 +45,7 @@ class SeedGenEndpointExecutionManager:
         self,
         func,
         request=None,
-        debug: bool = False,
+        trace: bool = False,
         #        log: bool = True,
         *args,
         **kwargs,
@@ -86,7 +86,7 @@ class SeedGenEndpointExecutionManager:
         # This allows the centralized exception handler to access
         # the value without coupling it to SeedGenError or
         # ExecutionContext.
-        request.state.seedgen_debug = debug
+        request.state.seedgen_trace = trace
 
         # TechnicalContext owns technical information generated
         # during this execution, including the execution timer.
@@ -170,14 +170,14 @@ class SeedGenEndpointExecutionManager:
         return result
 
 
-def seedgen(debug: bool = False):
+def seedgen(trace: bool = False):
     """
     Integrates an endpoint into the seedGen execution mechanism.
 
     The decorator is the public semantic interface.
     The execution manager contains the implementation details.
 
-    `debug` is intentionally defined by the client application.
+    `trace` is intentionally defined by the client application.
     SeedGen only carries the value to the centralized HTTP
     exception handler, which decides how much error information
     to expose.
@@ -198,7 +198,7 @@ def seedgen(debug: bool = False):
 
             return await manager.execute(
                 func,
-                debug=debug,
+                trace=trace,
                 *args,
                 **kwargs,
             )

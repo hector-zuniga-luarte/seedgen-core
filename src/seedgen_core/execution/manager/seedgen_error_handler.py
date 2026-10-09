@@ -24,19 +24,19 @@ async def seedgen_error_handler(
     through the request by the execution manager.
     """
 
-    # The execution manager stores the client's debug decision in the
+    # The execution manager stores the client's trace decision in the
     # current Request so the exception handler can retrieve it after
     # the exception propagates through FastAPI.
-    debug = getattr(
+    trace = getattr(
         request.state,
-        "seedgen_debug",
+        "seedgen_trace",
         False,
     )
 
     # SeedGenError already contains the complete structured error.
     # The handler only selects the representation appropriate for
     # HTTP exposure.
-    content = error.to_dict() if debug else error.to_public_dict()
+    content = error.to_dict() if trace else error.to_public_dict()
 
     # The HTTP status code is part of the public error information
     # and therefore comes directly from the SeedGenError.

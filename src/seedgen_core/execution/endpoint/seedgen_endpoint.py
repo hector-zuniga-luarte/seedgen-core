@@ -2,7 +2,7 @@ from typing import Callable
 from collections.abc import Awaitable
 
 from seedgen_core.execution.endpoint.process_result import ProcessResult
-from seedgen_core.execution.endpoint.seedgen_response import SeedGenResponse
+from seedgen_core.endpoint.response.seedgen_response import SeedGenResponse
 
 
 async def seedgen_execute(
