@@ -45,8 +45,6 @@ class SeedGenEndpointExecutionManager:
         self,
         func,
         request=None,
-        trace: bool = False,
-        #        log: bool = True,
         *args,
         **kwargs,
     ):
@@ -82,11 +80,9 @@ class SeedGenEndpointExecutionManager:
         # about the HTTP operation being executed.
         request_context = await RequestContext.snapshot(request)
 
-        # Store the client's debug decision in the HTTP request.
-        # This allows the centralized exception handler to access
-        # the value without coupling it to SeedGenError or
-        # ExecutionContext.
-        request.state.seedgen_trace = trace
+        # The trace authorization comes from the authenticated
+        # endpoint context and is exposed to the exception handler.
+        request.state.seedgen_trace = endpoint_context.trace
 
         # TechnicalContext owns technical information generated
         # during this execution, including the execution timer.
@@ -170,7 +166,7 @@ class SeedGenEndpointExecutionManager:
         return result
 
 
-def seedgen(trace: bool = False):
+def seedgen():
     """
     Integrates an endpoint into the seedGen execution mechanism.
 
@@ -198,7 +194,6 @@ def seedgen(trace: bool = False):
 
             return await manager.execute(
                 func,
-                trace=trace,
                 *args,
                 **kwargs,
             )

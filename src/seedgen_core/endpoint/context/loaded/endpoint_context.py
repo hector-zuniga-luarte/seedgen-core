@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from seedgen_core.foundation.data.seedgen_data import SeedGenData
@@ -9,6 +9,7 @@ class EndpointContext(SeedGenData):
     identity: dict[str, Any] | None = None
     client: dict[str, Any] | None = None
     shared: dict[str, Any] | None = None
+    trace: bool = False
 
     @classmethod
     def from_dict(cls, data: dict) -> "EndpointContext":
@@ -16,4 +17,5 @@ class EndpointContext(SeedGenData):
             identity=data.get("identity"),
             client=data.get("client"),
             shared=data.get("shared"),
+            trace=data.get("trace", False),
         )
