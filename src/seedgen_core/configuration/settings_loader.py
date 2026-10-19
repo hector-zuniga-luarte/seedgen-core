@@ -3,9 +3,6 @@ import json
 from typing import get_args
 from typing import get_type_hints
 from typing import get_origin
-from dotenv import load_dotenv
-
-load_dotenv()
 
 
 class Settings:
