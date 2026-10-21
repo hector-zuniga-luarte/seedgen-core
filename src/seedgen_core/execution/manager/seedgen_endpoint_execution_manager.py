@@ -4,6 +4,8 @@ from pathlib import Path
 
 from fastapi import Request
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from seedgen_core.endpoint.context.execution_context import ExecutionContext
 from seedgen_core.endpoint.context.built_in.request_context import RequestContext
 from seedgen_core.endpoint.context.built_in.technical_context import TechnicalContext
@@ -179,12 +181,26 @@ def seedgen():
     to expose.
     """
 
+
+def seedgen():
+    """
+    Integrates an endpoint into the seedGen execution mechanism.
+
+    The decorator is the public semantic interface.
+    It coordinates transaction completion when an AsyncSession
+    is provided by the endpoint.
+
+    The execution manager remains responsible for execution
+    context, exception conversion, and logging.
+    """
+
     def decorator(func):
 
         @wraps(func)
         async def wrapper(*args, **kwargs):
 
-            request = kwargs.get("request")
+            request: Request = kwargs.get("request")
+            session: AsyncSession = kwargs.get("session")
 
             logger = request.app.state.seedgen_logger
 
@@ -192,11 +208,23 @@ def seedgen():
                 logger=logger,
             )
 
-            return await manager.execute(
-                func,
-                *args,
-                **kwargs,
-            )
+            try:
+                result = await manager.execute(
+                    func,
+                    *args,
+                    **kwargs,
+                )
+
+                if session is not None:
+                    await session.commit()
+
+                return result
+
+            except Exception:
+                if session is not None:
+                    await session.rollback()
+
+                raise
 
         return wrapper
 
