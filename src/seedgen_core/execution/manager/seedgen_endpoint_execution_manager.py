@@ -173,20 +173,6 @@ def seedgen():
     Integrates an endpoint into the seedGen execution mechanism.
 
     The decorator is the public semantic interface.
-    The execution manager contains the implementation details.
-
-    `trace` is intentionally defined by the client application.
-    SeedGen only carries the value to the centralized HTTP
-    exception handler, which decides how much error information
-    to expose.
-    """
-
-
-def seedgen():
-    """
-    Integrates an endpoint into the seedGen execution mechanism.
-
-    The decorator is the public semantic interface.
     It coordinates transaction completion when an AsyncSession
     is provided by the endpoint.
 

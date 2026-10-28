@@ -6,6 +6,9 @@ from zoneinfo import ZoneInfo
 from seedgen_core.configuration.settings_loader import settings
 from seedgen_core.endpoint.actions.seedgen_action import SeedGenAction
 from seedgen_core.endpoint.errors.seedgen_error import SeedGenError
+from seedgen_core.execution.security.filter_sensitive_data import (
+    filter_sensitive_data,
+)
 
 
 class SeedGenLogger:
@@ -55,6 +58,13 @@ class SeedGenLogger:
         making the log suitable for both human inspection and
         later machine processing.
         """
+
+        # Hide sensitive data from the log to avoid accidental exposure of secrets with no exceptions considered.
+        data = filter_sensitive_data(
+            data,
+            include_exceptions=False,
+        )
+
         self.log_path.mkdir(
             parents=True,
             exist_ok=True,
