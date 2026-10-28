@@ -6,6 +6,7 @@ from seedgen_core.endpoint.response.seedgen_response import SeedGenResponse
 
 
 async def seedgen_execute(
+    *,
     init: Callable[[], Awaitable[None]],
     validate: Callable[[], Awaitable[None]],
     process: Callable[[], Awaitable[ProcessResult]],

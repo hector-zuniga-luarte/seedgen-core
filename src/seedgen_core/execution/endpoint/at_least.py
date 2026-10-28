@@ -8,6 +8,7 @@ from typing import Callable
 
 
 def at_least(
+    *,
     min_duration_ms: int,
 ) -> Callable[
     [Callable[..., Awaitable[Any]]],
