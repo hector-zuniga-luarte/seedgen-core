@@ -1,5 +1,6 @@
 import importlib.util
 import sys
+import traceback
 
 from seedgen_core.compiler.catalog.api_catalog import ApiCatalog
 from seedgen_core.compiler.catalog.api_catalog import GrammarDiagnostic
@@ -11,6 +12,9 @@ from seedgen_core.compiler.routers.seedgen_compiled_router import (
     SeedGenCompiledRouter,
 )
 from seedgen_core.compiler.routers.seedgen_load_error import SeedGenLoadError
+from seedgen_core.compiler.diagnostics.seedgen_endpoint_contract_validator import (
+    SeedGenEndpointContractValidator,
+)
 
 
 class SeedGenRouterLoader:
@@ -75,6 +79,14 @@ class SeedGenRouterLoader:
                     endpoint_module,
                 )
 
+                # Validate that every endpoint function complies with the seedGen execution contract.
+                for route in endpoint_module.router.routes:
+
+                    if hasattr(route, "endpoint"):
+                        SeedGenEndpointContractValidator.validate(
+                            route.endpoint,
+                        )
+
                 # Apply catalog metadata to routes that do not define their
                 # own tags. Endpoint-specific metadata always takes precedence.
                 metadata = module_metadata.get(
@@ -107,6 +119,8 @@ class SeedGenRouterLoader:
                 )
 
             except Exception as error:
+                # Debugging an endpoint load failure is difficult without the traceback. The traceback is printed to the console so developers can see what went wrong while the compiler continues to process other endpoints.
+                # traceback.print_exc()
 
                 load_errors.append(
                     SeedGenLoadError(

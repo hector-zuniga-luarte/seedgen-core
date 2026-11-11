@@ -24,6 +24,13 @@ FORBIDDEN = {
     "credentials",
     "credencial",
     "credenciales",
+    "currentpassword",
+    "newpassword",
+    "confirmpassword",
+    "oldpassword",
+    "newpasswd",
+    "currentpasswd",
+    "confirmpasswd",
 }
 
 HIDDEN_VALUES = {
@@ -46,6 +53,13 @@ HIDDEN_VALUES = {
     "credentials": "[HIDDEN CREDENTIALS]",
     "credencial": "[HIDDEN CREDENTIALS]",
     "credenciales": "[HIDDEN CREDENTIALS]",
+    "currentpassword": "[HIDDEN PASSWORD]",
+    "newpassword": "[HIDDEN PASSWORD]",
+    "confirmpassword": "[HIDDEN PASSWORD]",
+    "oldpassword": "[HIDDEN PASSWORD]",
+    "newpasswd": "[HIDDEN PASSWORD]",
+    "currentpasswd": "[HIDDEN PASSWORD]",
+    "confirmpasswd": "[HIDDEN PASSWORD]",
 }
 
 

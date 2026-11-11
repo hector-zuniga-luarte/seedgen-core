@@ -3,10 +3,10 @@ from pathlib import Path
 from types import FrameType
 from typing import Any
 
-from seedgen_core.endpoint.context.execution_context import ExecutionContext
 from seedgen_core.endpoint.errors.datatypes import ErrorType
 from seedgen_core.endpoint.errors.error_debug_information import ErrorDebugInformation
 from seedgen_core.endpoint.errors.error_public_information import ErrorPublicInformation
+from seedgen_core.execution.security.filter_sensitive_data import filter_sensitive_data
 from seedgen_core.foundation.utils.http_status import get_http_status_name
 
 
@@ -57,15 +57,17 @@ class SeedGenError(Exception):
         self.execution_context = None
 
     def to_dict(self):
-        return {
-            "error_public_information": self.error_public_information.to_dict(),
-            "error_debug_information": self.error_debug_information.to_dict(),
-            "execution_context": (
-                self.execution_context.to_dict()
-                if self.execution_context is not None
-                else None
-            ),
-        }
+        return filter_sensitive_data(
+            {
+                "error_public_information": self.error_public_information.to_dict(),
+                "error_debug_information": self.error_debug_information.to_dict(),
+                "execution_context": (
+                    self.execution_context.to_dict()
+                    if self.execution_context is not None
+                    else None
+                ),
+            }
+        )
 
     def to_public_dict(self):
         return self.error_public_information.to_dict()

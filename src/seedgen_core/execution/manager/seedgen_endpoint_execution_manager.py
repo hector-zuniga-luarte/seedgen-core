@@ -212,6 +212,9 @@ def seedgen():
 
                 raise
 
+        # The wrapper is marked with a special attribute so the compiler can identify seedGen endpoints during the compilation process.
+        wrapper.__seedgen_endpoint__ = True
+
         return wrapper
 
     return decorator
