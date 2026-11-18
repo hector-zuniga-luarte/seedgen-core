@@ -9,3 +9,4 @@ from seedgen_core.foundation.data.seedgen_data import SeedGenData
 class SeedGenTokenParam(SeedGenData):
     endpoint_context: EndpointContext
     expires_in: timedelta
+    purpose: str

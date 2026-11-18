@@ -116,8 +116,8 @@ class SeedGenAPICompiler:
 
         print()
         print(" Catalog")
-        print(f" ├─ Endpoints found : " f"{len(compiled_api.catalog.endpoints)}")
-        print(f" └─ Modules found   : " f"{len(compiled_api.catalog.modules)}")
+        print(f" ├─ Modules found   : " f"{len(compiled_api.catalog.modules)}")
+        print(f" └─ Endpoints found : " f"{len(compiled_api.catalog.endpoints)}")
 
         print()
         print(" Modules")

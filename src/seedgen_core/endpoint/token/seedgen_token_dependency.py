@@ -44,7 +44,10 @@ async def get_authenticated_token_payload(
         )
 
     try:
-        payload = SeedGenTokenValidator().validate(credentials.credentials)
+        payload = SeedGenTokenValidator().validate(
+            token=credentials.credentials,
+            expected_purpose="authentication",
+        )
 
         if await token_blacklist.is_revoked(payload["jti"]):
             raise_seedgen_error(

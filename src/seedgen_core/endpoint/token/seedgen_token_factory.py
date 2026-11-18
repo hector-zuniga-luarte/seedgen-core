@@ -23,6 +23,7 @@ class SeedGenTokenFactory:
             "iat": now,
             "exp": expires_at,
             "jti": str(uuid.uuid4()),
+            "token_purpose": param.purpose,
         }
 
         token = jwt.encode(
