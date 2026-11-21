@@ -78,6 +78,11 @@ class SeedGenEndpointExecutionManager:
         if endpoint_context is None:
             endpoint_context = EndpointContext()
 
+        # The application provides the execution environment.
+        # It is added here so every endpoint receives the same
+        # environment information, regardless of authentication.
+        endpoint_context.environment = request.app.state.seedgen_environment
+
         # The request is the authoritative source for information
         # about the HTTP operation being executed.
         request_context = await RequestContext.snapshot(request)

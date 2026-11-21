@@ -10,6 +10,7 @@ class EndpointContext(SeedGenData):
     client: dict[str, Any] | None = None
     shared: dict[str, Any] | None = None
     trace: bool = False
+    environment: str | None = "[env]"
 
     @classmethod
     def from_dict(cls, data: dict) -> "EndpointContext":
@@ -18,4 +19,5 @@ class EndpointContext(SeedGenData):
             client=data.get("client"),
             shared=data.get("shared"),
             trace=data.get("trace", False),
+            environment=data.get("environment"),
         )
