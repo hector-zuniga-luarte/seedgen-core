@@ -55,9 +55,9 @@ class SeedGenModuleLoader:
                             " ",
                         ).title(),
                         description=(
-                            f"Módulo {module_name}. "
-                            "[WARNING] Metadata OpenAPI no definida. "
-                            f"Se debe crear: {module_rel}"
+                            f"Module {module_name}. "
+                            "[WARNING] Metadata OpenAPI not created. "
+                            f"Must be created: {module_rel}"
                         ),
                     )
                 )
