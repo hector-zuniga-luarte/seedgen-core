@@ -128,7 +128,7 @@ This mechanism coordinates the endpoint execution lifecycle and provides common 
 
 This approach keeps technical execution responsibilities separate from the business logic implemented by individual endpoints.
 
-The details of this mechanism are covered in [Endpoint Execution](endpoint-execution.md).
+The details of this mechanism are covered in [Endpoint Execution](03_endpoint_execution.md).
 
 ## Processing Methodology
 
@@ -144,7 +144,7 @@ Its five stages are:
 
 This methodology provides a consistent processing structure while allowing each application to implement its own business behavior.
 
-See [IVPPR Processing](ivppr.md) for details.
+See [IVPPR Processing](05_ivppr.md) for details.
 
 ## Design Philosophy
 

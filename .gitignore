@@ -1,5 +1,7 @@
-# Virtual environment
+
+# Virtual environments
 venv/
+.venv/
 
 # Environment variables
 .env
@@ -7,6 +9,13 @@ venv/
 # Python cache
 __pycache__/
 *.py[cod]
+
+# Python package metadata
+*.egg-info/
+
+# Build artifacts
+build/
+dist/
 
 # Test / coverage
 .pytest_cache/
@@ -19,9 +28,6 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
-
-# Python package metadata
-*.egg-info/
 
 # Log files
 api_test/logs

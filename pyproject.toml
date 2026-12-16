@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seedgen-core"
-version = "0.1.0"
+version = "0.1.0b1"
 description = "A wrapper for building FastAPI REST APIs."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
@@ -13,8 +13,23 @@ license = "MIT"
 license-files = ["LICENSE"]
 
 authors = [
-    { name = "Héctor Zúñiga Luarte" },
+    { name = "H\u00e9ctor Z\u00fa\u00f1iga Luarte" },
 ]
+
+dependencies = [
+    "fastapi>=0.116.1,<0.117",
+    "pydantic>=2.13.5,<3",
+    "email-validator>=2,<3",
+    "SQLAlchemy>=2.0.41,<2.1",
+    "python-jose[cryptography]>=3.5,<4",
+    "tzdata>=2025.2,<2027",
+]
+
+[project.urls]
+Homepage = "https://github.com/hector-zuniga-luarte/seedgen-core"
+Repository = "https://github.com/hector-zuniga-luarte/seedgen-core"
+Documentation = "https://github.com/hector-zuniga-luarte/seedgen-core/tree/main/docs"
+Issues = "https://github.com/hector-zuniga-luarte/seedgen-core/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

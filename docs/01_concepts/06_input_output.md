@@ -70,7 +70,7 @@ This requirement is independent of whether the endpoint receives a request body 
 
 The `Request` object provides seedGen with access to the current HTTP request and its associated execution context, including `request.state` and application state.
 
-For additional details, see [Decorators](decorators.md) and [IVPPR Processing](ivppr.md).
+For additional details, see [Decorators](04_decorators.md) and [IVPPR Processing](05_ivppr.md).
 
 ## Output
 
