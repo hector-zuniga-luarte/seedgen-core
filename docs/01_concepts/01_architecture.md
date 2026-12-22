@@ -2,9 +2,9 @@
 
 ## Overview
 
-seedGen is a modular API development framework built on FastAPI. It provides a structured foundation for defining, compiling, and executing API applications through standardized development and execution mechanisms.
+seedgen-core is a wrapper for building FastAPI REST APIs. It provides reusable mechanisms for discovering, compiling, and executing API endpoints through a modular application structure and a standardized execution model.
 
-Its architecture separates the responsibilities of the framework from those of the applications built with it. seedGen provides the technical infrastructure required to organize and manage API execution, while each application remains responsible for its own business logic and domain-specific behavior.
+It separates technical execution responsibilities from application-specific functionality. seedGen Core provides the mechanisms required to organize and manage API execution, while each application remains responsible for its own business logic and domain-specific behavior.
 
 The fundamental principle behind seedGen is:
 
@@ -12,21 +12,19 @@ The fundamental principle behind seedGen is:
 
 The intention is to provide an architecture in which responsibilities are explicit, execution is standardized, and the underlying mechanisms can be understood, monitored, and controlled.
 
-## Core Concepts
+## Core Components
 
-seedGen is organized around two fundamental concepts:
+seedGen Core is organized around its reusable mechanisms and an operational component called the Engine.
 
-### Framework
+### seedGen Core
 
-The Framework provides the structural and methodological foundation for building API applications.
+seedGen Core provides the technical mechanisms and conventions used to build and execute API applications.
 
-It defines how applications are organized and establishes the common mechanisms used throughout their development and execution.
+It establishes the common capabilities that applications can use without requiring them to implement their own endpoint execution infrastructure.
 
 ### Engine
 
-The Engine is the operational core of the Framework.
-
-It is responsible for interpreting, compiling, and coordinating API application execution through a set of integrated mechanisms.
+The Engine is the operational component responsible for interpreting, compiling, and coordinating API application execution through a set of integrated mechanisms.
 
 These mechanisms include:
 
@@ -37,8 +35,7 @@ These mechanisms include:
 - **Token Factory** — Provides token generation and validation mechanisms.
 - **Execution Control** — Provides mechanisms for controlling endpoint execution through decorators.
 
-Together, these components provide the technical foundation required by applications built with seedGen.
-
+Together, these mechanisms provide the technical capabilities required by applications built with seedGen Core.
 ## API Application Architecture
 
 An API application is the main construction unit in seedGen.
@@ -50,7 +47,7 @@ The API Compiler discovers this structure and integrates the resulting endpoints
 The conceptual organization is:
 
 ```text
-seedGen Framework
+seedGen Core
 │
 └── Engine
     │
@@ -79,11 +76,11 @@ This organization provides a consistent structure for developing applications wh
 
 ## Separation of Responsibilities
 
-seedGen establishes a clear separation between framework infrastructure and application-specific responsibilities.
+seedGen establishes a clear separation between Core infrastructure and application-specific responsibilities.
 
-### seedGen Framework
+### seedGen Core
 
-The Framework provides common technical capabilities, including:
+seedGen Core provides common technical capabilities, including:
 
 - API application discovery and compilation.
 - Standardized endpoint execution.
@@ -107,9 +104,9 @@ The application developer remains responsible for implementing application-speci
 - Application-specific configuration.
 - Integration with external services.
 
-The Framework provides the mechanisms required to support these responsibilities without defining their business behavior.
+seedGen Core provides the mechanisms required to support these responsibilities without defining their business behavior.
 
-An application can therefore use and configure seedGen without the Framework needing to know the application's domain or business logic.
+An application can therefore use and configure seedGen without Core needing to know the application's domain or business logic.
 
 ## Endpoint Execution Architecture
 
@@ -152,7 +149,7 @@ seedGen does not aim to hide complexity behind a large number of abstractions.
 
 Its purpose is to provide a small, explicit, and manageable set of mechanisms, each with a clearly defined responsibility.
 
-The Framework is designed around the following principles:
+Core is designed around the following principles:
 
 - **Clear responsibilities** — Each component has a defined purpose.
 - **Separation of concerns** — Technical infrastructure remains separate from business logic.
@@ -160,6 +157,6 @@ The Framework is designed around the following principles:
 - **Observability** — Endpoint execution and errors are represented through structured information.
 - **Manageability** — The architecture should remain understandable, controllable, and maintainable.
 
-The goal is not to replace the underlying technologies or impose unnecessary abstractions. It is to provide a consistent framework for coordinating them.
+The goal is not to replace the underlying technologies or impose unnecessary abstractions. It is to provide a consistent set of mechanisms for coordinating them.
 
 Ultimately, seedGen aims to make API applications easier to build, understand, and manage.

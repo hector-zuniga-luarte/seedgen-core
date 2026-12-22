@@ -2,7 +2,7 @@
 
 ## Overview
 
-seedGen provides decorators that integrate API endpoints with the Framework's execution and control mechanisms.
+seedGen provides decorators that integrate API endpoints with seedGen Core's execution and control mechanisms.
 
 Decorators allow developers to incorporate common technical capabilities into endpoint implementations without embedding infrastructure concerns directly into application business logic.
 
@@ -157,7 +157,7 @@ Decorators are intended to simplify endpoint implementation while preserving exp
 
 ## Summary
 
-seedGen decorators provide a declarative interface for integrating endpoints with common Framework mechanisms.
+seedGen decorators provide a declarative interface for integrating endpoints with common Core mechanisms.
 
 `@seedgen()` establishes the standardized endpoint execution boundary, while `@at_least()` provides minimum execution duration control.
 

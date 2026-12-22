@@ -78,7 +78,7 @@ For additional details, see [Decorators](04_decorators.md) and [IVPPR Processing
 
 Every endpoint managed by seedGen must return a `SeedGenResponse` instance.
 
-This is a fundamental part of the framework's endpoint contract.
+This is a fundamental part of seedGen Core's endpoint contract.
 
 The response must not be returned as an arbitrary dictionary, a plain Pydantic model, or an unstructured value.
 
@@ -119,7 +119,7 @@ This provides several benefits:
 
 - **Consistency:** all endpoints follow the same response contract.
 - **Predictability:** clients can process responses without implementing endpoint-specific handling for the response envelope.
-- **Controlled exposure:** the framework can apply its response filtering mechanisms before returning information to the client.
+- **Controlled exposure:** seedGen Core can apply its response filtering mechanisms before returning information to the client.
 - **Error integration:** successful and failed executions follow a common response model.
 - **Observability:** response information can be associated with the endpoint execution context.
 - **Maintainability:** changes to the common response contract can be managed centrally.
@@ -198,7 +198,7 @@ This section is intended to support troubleshooting and development.
 
 It may contain technical details associated with the error, such as exception information and diagnostic context.
 
-Its content is subject to the framework's sensitive-data filtering mechanisms.
+Its content is subject to seedGen Core's sensitive-data filtering mechanisms.
 
 Diagnostic information must not be treated as public application data.
 
@@ -249,7 +249,7 @@ The HTTP status code and public message provide the corresponding information to
 
 The application can raise controlled seedGen errors when an operation cannot continue, while the execution manager handles exceptions raised during endpoint execution.
 
-This allows expected application failures and unexpected technical failures to follow the framework's standardized error-handling process.
+This allows expected application failures and unexpected technical failures to follow seedGen Core's standardized error-handling process.
 
 ## Design Principles
 
@@ -273,7 +273,7 @@ The API application defines the business data. seedGen provides the common respo
 
 **Controlled error exposure**
 
-Public error information is separated from diagnostic information, allowing the framework to support observability without unnecessarily exposing internal details.
+Public error information is separated from diagnostic information, allowing seedGen Core to support observability without unnecessarily exposing internal details.
 
 ## Conclusion
 

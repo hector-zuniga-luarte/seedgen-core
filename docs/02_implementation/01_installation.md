@@ -9,7 +9,7 @@ Before installing `seedgen-core`, make sure you have:
 
 ## Prepare the environment
 
-Unzip the `seedgen-api-base.zip` provided in this very same folder file on your computer.
+Download the [seedgen-api-base application](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/03_base/seedgen-api-base.zip) and extract it to your preferred working directory.
 
 Open a terminal in the root directory of the `seedgen-api-base` project.
 
@@ -59,8 +59,6 @@ python -m pip list
 Verify that `seedgen-core` appears in the package list along with its dependencies.
 
 During local development, `seedgen-core` may be installed in editable mode, pointing to its local source directory.
-
-Once the package is published on PyPI, update the corresponding dependency in `requirements.txt` to use the published package version and repeat the installation procedure.
 
 ## Application configuration
 

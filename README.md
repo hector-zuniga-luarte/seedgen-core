@@ -67,23 +67,27 @@ This separation keeps the core independent of the application's business domain.
 
 seedGen Core requires Python 3.13.
 
-Install the beta release:
+Install the stable release:
 
 ```bash
-pip install seedgen-core==0.1.0b1
+pip install seedgen-core==0.1.0
 ```
 
 The package declares its runtime dependencies, which pip installs automatically.
 
 ## Getting Started
 
-The recommended starting point is the reference application:
+The recommended starting point is **seedgen-api-base**, the common application foundation for building seedGen APIs.
 
-**seedgen-api-base**
+It provides a functional FastAPI application configured to use seedGen Core, including application setup, API compilation, authentication, and an initial `Examples` catalog.
 
-It provides a minimal FastAPI application configured to use seedGen Core, including application setup, API compilation, and working endpoint examples.
+Download the [seedgen-api-base application](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/03_base/seedgen-api-base.zip) and follow the [Installation Guide](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/02_implementation/01_installation.md).
 
-See the [Installation Guide](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/02_implementation/01_installation.md) for instructions.
+## Seeds
+
+Seeds are domain-specific example catalogs organized according to the seedGen application standard. They extend the common application foundation with examples for different business domains and scenarios.
+
+See the [Seeds Catalog](https://github.com/hector-zuniga-luarte/seedgen-core/tree/main/docs/04_seeds) for more information.
 
 ## Documentation
 
@@ -105,7 +109,7 @@ Documentation is organized into two groups.
 
 | Document | Description |
 |---|---|
-| [Installation](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/02_implementation/01_installation.md) | Installing Core and the reference application. |
+| [Installation](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/02_implementation/01_installation.md) | Installing Core and the common base application. |
 | [Application Setup](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/02_implementation/02_application_setup.md) | Configuring and initializing a FastAPI application. |
 | [API Structure](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/02_implementation/03_api_structure.md) | Organizing modules, resources, and endpoints. |
 | [First Endpoint](https://github.com/hector-zuniga-luarte/seedgen-core/blob/main/docs/02_implementation/04_first_endpoint.md) | Implementing a working endpoint. |

@@ -405,3 +405,43 @@ The combination of request-scoped state and structured processing results establ
 - `ProcessResult` transfers the processing output to persistence and response generation.
 
 This keeps endpoint execution explicit, structured, and manageable.
+
+## Best Practices for IVPPR
+
+IVPPR provides a consistent execution structure. Its effectiveness, however, also depends on how the application uses that structure.
+
+The following practices are recommended to build clear, maintainable, and well-organized endpoints.
+
+### Business Object Preparation and Validation
+
+`Init` provides a natural place to retrieve and prepare business objects and the information required by an operation.
+
+`Validate` ensures that the input, prepared objects, and execution conditions meet the requirements of the operation before processing begins.
+
+This establishes a clean boundary: **objects and conditions must pass validation before they are used by the main processing logic.**
+
+As a result, `Process` can focus on application logic, working with a prepared and validated execution context.
+
+### General Practices
+
+- **Order:** Keep responsibilities in their appropriate execution stages.
+- **Semantics:** Use names and structures that express business meaning.
+- **Clarity:** Make execution flow and decisions easy to understand.
+- **Abstraction:** Work with meaningful concepts instead of unnecessary implementation details.
+- **Cohesion:** Keep related responsibilities together.
+- **Explicitness:** Make persistence, response, and execution decisions visible.
+
+IVPPR supports these practices through its explicit stages, request-scoped context, and structured processing results. It does not enforce a particular programming paradigm or internal application design. Developers remain free to choose the implementation approach that best fits their requirements.
+
+### A Practical Reference
+
+The implementation of seedGen Core itself provides a practical example of these principles in use.
+
+Its components, abstractions, responsibilities, and execution mechanisms demonstrate how a software project can apply the same practices that IVPPR encourages.
+
+**IVPPR provides the structure. Good practices determine how that structure is used.**
+
+
+# A Software Development Philosophy
+
+## **Code should not only work; it should also be understandable.**
