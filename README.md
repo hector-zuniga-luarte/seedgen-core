@@ -70,7 +70,7 @@ seedGen Core requires Python 3.13.
 Install the stable release:
 
 ```bash
-pip install seedgen-core==0.1.0
+pip install seedgen-core==0.1.2
 ```
 
 The package declares its runtime dependencies, which pip installs automatically.
