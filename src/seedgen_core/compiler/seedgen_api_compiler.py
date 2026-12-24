@@ -105,6 +105,29 @@ class SeedGenAPICompiler:
                 [],
             ).append(endpoint)
 
+        module_counts: dict[str, dict[str, int]] = {}
+
+        for module in compiled_api.catalog.modules:
+
+            endpoints = module_endpoints.get(module.name, [])
+
+            module_counts[module.name] = {
+                "loaded": 0,
+                "rejected": 0,
+                "errors": 0,
+            }
+
+            for endpoint in endpoints:
+
+                if endpoint.filesystem_path in diagnostics:
+                    module_counts[module.name]["rejected"] += 1
+
+                elif endpoint.filesystem_path in load_errors:
+                    module_counts[module.name]["errors"] += 1
+
+                else:
+                    module_counts[module.name]["loaded"] += 1
+
         print()
         print("=" * 60)
         print(" seedGen API Compiler")
@@ -173,12 +196,28 @@ class SeedGenAPICompiler:
         print("=" * 60)
 
         print()
-        print(f" Endpoints   : " f"{len(compiled_api.catalog.endpoints)}")
-        print(f" Loaded      : " f"{len(compiled_api.routers)}")
-        print(f" Rejected    : " f"{len(compiled_api.diagnostics)}")
-        print(f" Errors      : " f"{len(compiled_api.load_errors)}")
-        print(f" Routers     : " f"{len(compiled_api.routers)}")
-        print(f" Diagnostics : " f"{len(compiled_api.diagnostics)}")
+        print(f" Endpoints   : {len(compiled_api.catalog.endpoints)}")
+
+        print(f" Loaded      : {len(compiled_api.routers)}")
+
+        for module, counts in module_counts.items():
+            if counts["loaded"]:
+                print(f"   {module:<20}: {counts['loaded']}")
+
+        print()
+        print(f" Rejected    : {len(compiled_api.diagnostics)}")
+
+        for module, counts in module_counts.items():
+            if counts["rejected"]:
+                print(f"   {module:<20}: {counts['rejected']}")
+
+        print(f" Errors      : {len(compiled_api.load_errors)}")
+
+        for module, counts in module_counts.items():
+            if counts["errors"]:
+                print(f"   {module:<20}: {counts['errors']}")
+
+        print(f" Routers     : {len(compiled_api.routers)}")
 
         print()
         print("=" * 60)

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seedgen-core"
-version = "0.1.0"
+version = "0.1.1"
 description = "A wrapper for building FastAPI REST APIs."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
@@ -13,7 +13,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 
 authors = [
-    { name = "H\u00e9ctor Z\u00fa\u00f1iga Luarte" },
+    { name = "H\u00e9ctor Z\u00fa\u00f1iga Luarte", email = "hector.zuniga.luarte@gmail.com" },
 ]
 
 dependencies = [
